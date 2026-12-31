@@ -14,7 +14,7 @@ const RequireAuth = ({
 
   if (isFetching && !data) {
     return (
-      <span className="loading loading-spinner loading-xl text-black mx-auto mt-20"></span>
+      <span className="loading loading-spinner loading-xl text-white mx-auto mt-20"></span>
     );
   }
 

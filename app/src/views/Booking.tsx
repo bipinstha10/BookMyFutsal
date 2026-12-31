@@ -86,7 +86,7 @@ const Booking = () => {
       {/* Slots */}
       {date && (
         <div className="mt-10 mb-10 flex flex-col items-center px-4">
-          <h3 className="text-lg font-semibold mb-5 text-center text-green-800">Available Slots for {date?.toLocaleDateString()}</h3>
+          <h3 className="text-lg font-semibold mb-5 text-center text-[#24cfa6]">Available Slots for {date?.toLocaleDateString()}</h3>
 
           {isFetching ? (
             <p>Loading slots...</p>
@@ -119,9 +119,9 @@ const Booking = () => {
               </p>
 
               <div className="flex flex-col gap-3">
-                <input type="text" placeholder="Enter your name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="border rounded-2xl p-2 placeholder:text-gray-500 text-black" required />
+                <input type="text" placeholder="Enter your name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="border rounded-2xl p-2 placeholder:text-gray-400 text-white" required />
 
-                <input type="text" placeholder="Enter your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} className="border rounded-2xl p-2 placeholder:text-gray-500 text-black" />
+                <input type="text" placeholder="Enter your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} className="border rounded-2xl p-2 placeholder:text-gray-400 text-white" />
 
                 <button className="mt-4 px-6 py-2 bg-[#63D0A6] text-black rounded-2xl hover:bg-green-600 disabled:bg-gray-400 cursor-pointer" onClick={handleBooking} disabled={isBooking}>
                   {isBooking ? "Booking..." : "Confirm Booking"}

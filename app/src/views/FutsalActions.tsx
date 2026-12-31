@@ -49,7 +49,7 @@ const FutsalActions = () => {
               <button
                 key={"edit"}
                 onClick={() => handleEdit(futsal.id)}
-                className="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-400 cursor-pointer"
+                className="bg-yellow-500 text-black px-3 py-1 rounded hover:bg-yellow-400 cursor-pointer"
               >
                 Edit
               </button>
