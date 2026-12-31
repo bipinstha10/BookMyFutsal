@@ -1,10 +1,10 @@
-import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { timeSlotsTable } from './schema';
 import { sql } from 'drizzle-orm';
+import { env } from '../config/env';
 
 async function main() {
-  const db = drizzle(process.env.DATABASE_URL!);
+  const db = drizzle(env.DATABASE_CONNECTION_URL);
 
   // Define hourly slots (example: 6AM – 10PM)
   const slots = [
