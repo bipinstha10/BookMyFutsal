@@ -22,7 +22,7 @@ export const getTimeSlotsHandler = async (
   const allSlots = await db.select().from(timeSlotsTable);
 
   const bookedSlots = await db
-    .select()
+    .select({ timeSlotId: bookingsTable.timeSlotId })
     .from(bookingsTable)
     .where(
       and(
@@ -39,7 +39,6 @@ export const getTimeSlotsHandler = async (
       startTime: slot.startTime,
       endTime: slot.endTime,
       isBooked: Boolean(booking),
-      customerName: booking?.customerName ?? null,
     };
   });
 
