@@ -52,7 +52,7 @@ export default function Form({ type }: FormProps) {
     try {
       const response = await validUser(userData).unwrap();
 
-      if (response.status === 201) {
+      if (response.status === 200) {
         toast.success(response.message);
         navigate("/");
         reset();
@@ -60,6 +60,8 @@ export default function Form({ type }: FormProps) {
     } catch (err: any) {
       if ("status" in err && err.status === 401) {
         toast.error(err.data?.message ?? "Invalid Credentials.");
+      } else if ("status" in err && err.status === 409) {
+        toast.error("Email already registered");
       } else {
         toast.error("Something went wrong. Please try again.");
       }
