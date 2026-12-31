@@ -70,6 +70,21 @@ export type User = {
   password: string;
 };
 
+// The signed-in user, as returned by GET /users/me
+export type CurrentUser = {
+  id: number;
+  name: string;
+  phone: string | null;
+  email: string;
+  role: "user" | "admin";
+};
+
+export interface CurrentUserResponse {
+  data: CurrentUser;
+  status: number;
+  message: string;
+}
+
 export interface UserListResponse {
   data: User[];
   status: number;

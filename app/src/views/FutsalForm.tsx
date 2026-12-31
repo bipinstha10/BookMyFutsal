@@ -5,6 +5,7 @@ import {
   useUpdateFutsalsMutation,
 } from "../redux/api/futsal";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../helpers";
 
 export default function FutsalForm({
   futsal,
@@ -30,30 +31,21 @@ export default function FutsalForm({
     },
   });
   const onSubmit: SubmitHandler<FutsalInput> = async (futsalData) => {
-    if (futsal) {
-      const updatedFutsal = await updateFutsal({
-        id: String(futsal.id),
-        futsalInput: futsalData,
-      });
+    try {
+      const data = futsal
+        ? await updateFutsal({
+            id: String(futsal.id),
+            futsalInput: futsalData,
+          }).unwrap()
+        : await createFutsal(futsalData).unwrap();
 
-      const { data } = updatedFutsal;
-
-      if (data?.status === 200) {
-        toast.success(data.message);
-        // navigate("/futsal");
-      }
-    } else {
-      const createdFutsal = await createFutsal(futsalData);
-
-      const { data } = createdFutsal;
-
-      if (data?.status === 201) {
-        toast.success(data.message);
-        // navigate("/futsal");
-      }
+      toast.success(data.message);
+      reset();
+      onClose();
+    } catch (error) {
+      // Keep the form open so the input isn't lost
+      toast.error(getErrorMessage(error));
     }
-    reset();
-    onClose();
   };
 
   return (

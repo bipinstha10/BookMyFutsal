@@ -1,6 +1,10 @@
 import { Link, NavLink } from "react-router";
+import { useGetCurrentUserQuery } from "../redux/api/user";
 
 const Navbar = () => {
+  const { data, isError } = useGetCurrentUserQuery();
+  const isAdmin = !isError && data?.data.role === "admin";
+
   const navClass = (isActive: boolean) => (isActive ? "text-yellow-200 font-semibold" : "text-white hover:text-green-200 transition");
 
   return (
@@ -23,11 +27,13 @@ const Navbar = () => {
                 Futsals
               </NavLink>
             </li>
-            <li>
-              <NavLink to="/admin" className={({ isActive }) => navClass(isActive)}>
-                Dashboard
-              </NavLink>
-            </li>
+            {isAdmin && (
+              <li>
+                <NavLink to="/admin" className={({ isActive }) => navClass(isActive)}>
+                  Dashboard
+                </NavLink>
+              </li>
+            )}
             <NavLink to="/signin">
               <button className="btn bg-[#24cfa6] text-[15.4px] text-black px-6 py-2 border-0">Sign In</button>
             </NavLink>

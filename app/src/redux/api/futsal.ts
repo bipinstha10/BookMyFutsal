@@ -37,6 +37,7 @@ export const futsalApi = baseApi.injectEndpoints({
           body: futsalInput
         };
       },
+      extraOptions: { maxRetries: 0 },
       invalidatesTags: ["futsals"]
     }),
 
@@ -51,6 +52,7 @@ export const futsalApi = baseApi.injectEndpoints({
           body: futsalInput
         };
       },
+      extraOptions: { maxRetries: 0 },
       invalidatesTags: ["futsals"]
     }),
 
@@ -63,6 +65,7 @@ export const futsalApi = baseApi.injectEndpoints({
           method: "DELETE",
         };
       },
+      extraOptions: { maxRetries: 0 },
       invalidatesTags: ["futsals"]
     })
   })

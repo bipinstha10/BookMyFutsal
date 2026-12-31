@@ -28,9 +28,13 @@ export const registerUserHandler = async (
 
     const hashedPassword = await hashPassword(userInput.password);
 
-    userInput.password = hashedPassword;
-
-    const user = await createUser(userInput);
+    // Pick fields explicitly so a client can't set its own role
+    const user = await createUser({
+      name: userInput.name,
+      phone: userInput.phone,
+      email: userInput.email,
+      password: hashedPassword,
+    });
 
     return reply.code(201).send({
       status: 201,
@@ -90,11 +94,24 @@ export const loginHandler = async (
   }
 };
 
+export const getCurrentUserHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+) => {
+  const { id, name, phone, email, role } =
+    request.user as typeof usersTable.$inferSelect;
+
+  return reply.send({
+    status: 200,
+    message: "Success",
+    data: { id, name, phone, email, role },
+  });
+};
+
 export const logoutHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
 ) => {
-  console.log(request.user);
   await updateRefreshToken((request.user as any).id, null);
 
   return reply

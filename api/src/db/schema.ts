@@ -7,6 +7,7 @@ import {
   time,
   date,
   unique,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 export const futsalsTable = pgTable("futsals", {
@@ -51,6 +52,8 @@ export const bookingsTable = pgTable(
   ]
 );
 
+export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+
 export const usersTable = pgTable("users", {
   id: serial().primaryKey(),
   name: varchar({ length: 255 }).notNull(),
@@ -58,6 +61,7 @@ export const usersTable = pgTable("users", {
   email: varchar({ length: 255 }).notNull().unique(),
   password: varchar({ length: 255 }).notNull(),
   refreshToken: varchar({ length: 255 }),
+  role: userRoleEnum().notNull().default("user"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

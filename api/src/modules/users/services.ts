@@ -23,7 +23,18 @@ export const getUserById = async (id: number) => {
 };
 
 export const createUser = async (userInput: typeof usersTable.$inferInsert) => {
-  return await db.insert(usersTable).values(userInput).returning();
+  return await db
+    .insert(usersTable)
+    .values(userInput)
+    // Never return the password hash or refresh token
+    .returning({
+      id: usersTable.id,
+      name: usersTable.name,
+      phone: usersTable.phone,
+      email: usersTable.email,
+      role: usersTable.role,
+      createdAt: usersTable.createdAt,
+    });
 };
 
 export const hashPassword = async (password: string) => {

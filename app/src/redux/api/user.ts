@@ -1,4 +1,5 @@
 import type {
+  CurrentUserResponse,
   User,
   UserListResponse,
   UserLoginInput,
@@ -31,6 +32,19 @@ export const userApi = baseApi.injectEndpoints({
       providesTags: ["user"],
     }),
 
+    getCurrentUser: build.query<CurrentUserResponse, void>({
+      query: () => {
+        const url = "users/me";
+
+        return {
+          url,
+        };
+      },
+      // A 401 just means "not signed in", so don't retry it
+      extraOptions: { maxRetries: 0 },
+      providesTags: ["user"],
+    }),
+
     postUsers: build.mutation<UserResponse, User>({
       query: (userInput) => {
         const url = "/users";
@@ -54,7 +68,7 @@ export const userApi = baseApi.injectEndpoints({
           body: userLoginInput,
         };
       },
-      invalidatesTags: [],
+      invalidatesTags: ["user"],
     }),
 
     updateUsers: build.mutation<UserResponse, { id: string; userInput: User }>({
@@ -86,6 +100,7 @@ export const userApi = baseApi.injectEndpoints({
 
 export const {
   useGetUsersQuery,
+  useGetCurrentUserQuery,
   useLazyGetUserQuery,
   usePostUsersMutation,
   useUpdateUsersMutation,

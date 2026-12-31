@@ -5,6 +5,7 @@ import {
 } from "../redux/api/futsal";
 import Card from "../components/Card";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../helpers";
 import Modal from "../components/Modal";
 import FutsalForm from "./FutsalForm";
 import { useState } from "react";
@@ -18,12 +19,12 @@ const FutsalActions = () => {
   const futsals = data?.data;
 
   const handleDelete = async (id: number) => {
-    const deletedFutsal = await deleteFutsal(id);
+    try {
+      const data = await deleteFutsal(id).unwrap();
 
-    const { data } = deletedFutsal;
-
-    if (data?.status === 200) {
       toast.success(data.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 
