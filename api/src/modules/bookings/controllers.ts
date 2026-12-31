@@ -7,6 +7,7 @@ import {
   usersTable,
 } from "../../db/schema";
 import { db } from "../../db";
+import { hasSlotStarted } from "../../helpers/time-slots";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export const createBookingHandler = async (
@@ -23,6 +24,25 @@ export const createBookingHandler = async (
     customerName: string;
     phone?: string;
   };
+
+  const [slot] = await db
+    .select({ hasStarted: hasSlotStarted(bookingDate) })
+    .from(timeSlotsTable)
+    .where(eq(timeSlotsTable.id, timeSlotId));
+
+  if (!slot) {
+    return reply.code(404).send({
+      status: 404,
+      message: "Time slot not found",
+    });
+  }
+
+  if (slot.hasStarted) {
+    return reply.code(400).send({
+      status: 400,
+      message: "This slot has already started",
+    });
+  }
 
   // Check existing booking
   const existing = await db

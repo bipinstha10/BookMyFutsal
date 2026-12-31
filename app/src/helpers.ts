@@ -16,6 +16,9 @@ export const getErrorMessage = (error: unknown) => {
   if (status === 401) {
     return "Please sign in to continue.";
   }
+  if (status === 400) {
+    return "This slot has already started.";
+  }
   if (status === 409) {
     return "This slot is already booked.";
   }

@@ -22,6 +22,7 @@ export interface Slot {
   startTime: string;
   endTime: string;
   isBooked: boolean;
+  hasStarted: boolean;
 }
 
 export interface SlotListResponse {

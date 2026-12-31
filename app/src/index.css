@@ -108,7 +108,7 @@ body {
   border-color: #22c55e;
 }
 
-/* Already booked */
+/* Already booked or started */
 .slot-btn:disabled {
   background-color: #262626;
   color: #a3a3a3;

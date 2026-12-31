@@ -34,13 +34,6 @@ const Booking = () => {
     }
   }, [id, fetchData]);
 
-  const handleSlotClick = (slotId: number, isBooked: boolean) => {
-    if (isBooked) {
-      return;
-    }
-    setSelectedSlot(slotId);
-  };
-
   const handleBooking = async () => {
     if (!id || !selectedSlot || !formattedDate || !customerName.trim()) {
       alert("Please select a slot and fill in your details.");
@@ -80,7 +73,7 @@ const Booking = () => {
 
       {/* Calendar */}
       <div className="calendar-wrapper">
-        <Calendar value={date} onChange={(e) => setDate(e.value ?? null)} inline showWeek minDate={new Date()} />
+        <Calendar value={date} onChange={(e) => { setDate(e.value ?? null); setSelectedSlot(null); }} inline showWeek minDate={new Date()} />
       </div>
 
       {/* Slots */}
@@ -93,7 +86,7 @@ const Booking = () => {
           ) : slotsData?.data?.length ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 justify-items-center">
               {slotsData.data.map((slot) => (
-                <button key={slot.id} className={`slot-btn ${selectedSlot === slot.id ? "selected" : ""}`} disabled={slot.isBooked} onClick={() => handleSlotClick(slot.id, slot.isBooked)}>
+                <button key={slot.id} className={`slot-btn ${selectedSlot === slot.id ? "selected" : ""}`} disabled={slot.isBooked || slot.hasStarted} title={slot.isBooked ? "Already booked" : slot.hasStarted ? "Already started" : undefined} onClick={() => setSelectedSlot(slot.id)}>
                   {slot.startTime} - {slot.endTime}
                 </button>
               ))}

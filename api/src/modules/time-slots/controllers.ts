@@ -1,5 +1,6 @@
 import { eq, and } from "drizzle-orm";
 import { db } from "../../db";
+import { hasSlotStarted } from "../../helpers/time-slots";
 import { bookingsTable, timeSlotsTable } from "../../db/schema";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
@@ -19,7 +20,15 @@ export const getTimeSlotsHandler = async (
     });
   }
 
-  const allSlots = await db.select().from(timeSlotsTable);
+  const allSlots = await db
+    .select({
+      id: timeSlotsTable.id,
+      startTime: timeSlotsTable.startTime,
+      endTime: timeSlotsTable.endTime,
+      hasStarted: hasSlotStarted(date),
+    })
+    .from(timeSlotsTable)
+    .orderBy(timeSlotsTable.startTime);
 
   const bookedSlots = await db
     .select({ timeSlotId: bookingsTable.timeSlotId })
@@ -40,6 +49,7 @@ export const getTimeSlotsHandler = async (
       startTime: slot.startTime,
       endTime: slot.endTime,
       isBooked: Boolean(booking),
+      hasStarted: slot.hasStarted,
     };
   });
 
