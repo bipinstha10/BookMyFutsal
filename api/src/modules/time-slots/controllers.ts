@@ -27,7 +27,8 @@ export const getTimeSlotsHandler = async (
     .where(
       and(
         eq(bookingsTable.futsalId, futsalId),
-        eq(bookingsTable.bookingDate, date)
+        eq(bookingsTable.bookingDate, date),
+        eq(bookingsTable.status, "booked")
       )
     );
 

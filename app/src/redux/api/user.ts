@@ -1,5 +1,6 @@
 import type {
   CurrentUserResponse,
+  MessageResponse,
   User,
   UserListResponse,
   UserLoginInput,
@@ -68,7 +69,20 @@ export const userApi = baseApi.injectEndpoints({
           body: userLoginInput,
         };
       },
-      invalidatesTags: ["user"],
+      invalidatesTags: ["user", "bookings"],
+    }),
+
+    logout: build.mutation<MessageResponse, void>({
+      query: () => {
+        const url = "/users/logout";
+
+        return {
+          url,
+          method: "POST",
+        };
+      },
+      extraOptions: { maxRetries: 0 },
+      invalidatesTags: ["user", "bookings"],
     }),
 
     updateUsers: build.mutation<UserResponse, { id: string; userInput: User }>({
@@ -106,4 +120,5 @@ export const {
   useUpdateUsersMutation,
   useDeleteUserMutation,
   usePostUsersLoginMutation,
+  useLogoutMutation,
 } = userApi;

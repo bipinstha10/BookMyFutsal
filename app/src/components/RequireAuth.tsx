@@ -3,7 +3,13 @@ import { Navigate } from "react-router";
 import { useGetCurrentUserQuery } from "../redux/api/user";
 
 // Only decides what to show. The API enforces the actual permissions.
-const RequireAdmin = ({ children }: { children: ReactNode }) => {
+const RequireAuth = ({
+  adminOnly = false,
+  children,
+}: {
+  adminOnly?: boolean;
+  children: ReactNode;
+}) => {
   const { data, error, isFetching } = useGetCurrentUserQuery();
 
   if (isFetching && !data) {
@@ -17,11 +23,11 @@ const RequireAdmin = ({ children }: { children: ReactNode }) => {
     return <Navigate to={isSignedOut ? "/signin" : "/"} replace />;
   }
 
-  if (data?.data.role !== "admin") {
+  if (adminOnly && data?.data.role !== "admin") {
     return <Navigate to="/" replace />;
   }
 
   return children;
 };
 
-export default RequireAdmin;
+export default RequireAuth;

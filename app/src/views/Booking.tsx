@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import Hero from "../components/Hero";
 import { useLazyGetFutsalQuery } from "../redux/api/futsal";
 import { toast } from "react-toastify";
@@ -6,14 +6,8 @@ import { useGetAvailableSlotsQuery, useCreateBookingMutation } from "../redux/ap
 
 import { Calendar } from "primereact/calendar";
 import { useEffect, useState } from "react";
-
-// Format as YYYY-MM-DD in local time (toISOString would shift the day in timezones ahead of UTC)
-const formatLocalDate = (date: Date) => {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${date.getFullYear()}-${month}-${day}`;
-};
+import { useGetCurrentUserQuery } from "../redux/api/user";
+import { formatLocalDate, getErrorMessage } from "../helpers";
 
 const Booking = () => {
   const [date, setDate] = useState<Date | null>(null);
@@ -24,6 +18,9 @@ const Booking = () => {
   const { id } = useParams<{ id: string }>();
   const [fetchData, { data: futsalData }] = useLazyGetFutsalQuery();
   const futsal = futsalData?.data;
+
+  const { data: userData, isError: isSignedOut } = useGetCurrentUserQuery();
+  const isSignedIn = !isSignedOut && Boolean(userData);
 
   // Fetch available slots
   const formattedDate = date ? formatLocalDate(date) : "";
@@ -65,7 +62,7 @@ const Booking = () => {
       setPhone("");
     } catch (error) {
       console.error(error);
-      toast.error("Booking failed. Please try again.");
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -106,7 +103,16 @@ const Booking = () => {
           )}
 
           {/* Booking Form */}
-          {selectedSlot && (
+          {selectedSlot && !isSignedIn && (
+            <p className="mt-8 text-center text-white">
+              Please{" "}
+              <Link to="/signin" className="text-[#24cfa6] underline">
+                sign in
+              </Link>{" "}
+              to book this slot.
+            </p>
+          )}
+          {selectedSlot && isSignedIn && (
             <div className="mt-8 p-5 rounded-2xl bg-[#171717] w-full sm:w-2/3 md:w-1/2">
               <p className="text-white text-center mb-4">
                 <strong>Selected Slot:</strong> {slotsData?.data.find((s) => s.id === selectedSlot)?.startTime} - {slotsData?.data.find((s) => s.id === selectedSlot)?.endTime}

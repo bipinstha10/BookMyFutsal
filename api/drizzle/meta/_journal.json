@@ -36,6 +36,13 @@
       "when": 1798729290114,
       "tag": "0004_add_user_role",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798733272892,
+      "tag": "0005_link_bookings_to_users",
+      "breakpoints": true
     }
   ]
 }

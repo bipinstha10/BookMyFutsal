@@ -1,6 +1,11 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 
-import { bookingsTable } from "../../db/schema";
+import {
+  bookingsTable,
+  futsalsTable,
+  timeSlotsTable,
+  usersTable,
+} from "../../db/schema";
 import { db } from "../../db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
@@ -10,6 +15,7 @@ export const createBookingHandler = async (
 ) => {
   const { id } = request.params as { id: string };
   const futsalId = Number(id);
+  const user = request.user as typeof usersTable.$inferSelect;
 
   const { timeSlotId, bookingDate, customerName, phone } = request.body as {
     timeSlotId: number;
@@ -26,7 +32,8 @@ export const createBookingHandler = async (
       and(
         eq(bookingsTable.futsalId, futsalId),
         eq(bookingsTable.timeSlotId, timeSlotId),
-        eq(bookingsTable.bookingDate, bookingDate)
+        eq(bookingsTable.bookingDate, bookingDate),
+        eq(bookingsTable.status, "booked")
       )
     );
 
@@ -40,7 +47,14 @@ export const createBookingHandler = async (
   // Insert booking
   const booking = await db
     .insert(bookingsTable)
-    .values({ futsalId, timeSlotId, bookingDate, customerName, phone })
+    .values({
+      futsalId,
+      timeSlotId,
+      userId: user.id,
+      bookingDate,
+      customerName,
+      phone,
+    })
     .onConflictDoNothing()
     .returning();
 
@@ -56,5 +70,68 @@ export const createBookingHandler = async (
     status: 201,
     message: "Booking created successfully",
     data: booking[0],
+  });
+};
+
+export const getMyBookingsHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+) => {
+  const user = request.user as typeof usersTable.$inferSelect;
+
+  const bookings = await db
+    .select({
+      id: bookingsTable.id,
+      bookingDate: bookingsTable.bookingDate,
+      customerName: bookingsTable.customerName,
+      status: bookingsTable.status,
+      futsalName: futsalsTable.name,
+      futsalLocation: futsalsTable.location,
+      startTime: timeSlotsTable.startTime,
+      endTime: timeSlotsTable.endTime,
+    })
+    .from(bookingsTable)
+    .innerJoin(futsalsTable, eq(bookingsTable.futsalId, futsalsTable.id))
+    .innerJoin(timeSlotsTable, eq(bookingsTable.timeSlotId, timeSlotsTable.id))
+    .where(eq(bookingsTable.userId, user.id))
+    .orderBy(desc(bookingsTable.bookingDate), asc(timeSlotsTable.startTime));
+
+  reply.send({
+    status: 200,
+    message: "Success",
+    data: bookings,
+  });
+};
+
+export const cancelBookingHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+) => {
+  const { id } = request.params as { id: string };
+  const user = request.user as typeof usersTable.$inferSelect;
+
+  // Matching on userId means users can only cancel their own bookings
+  const cancelled = await db
+    .update(bookingsTable)
+    .set({ status: "cancelled" })
+    .where(
+      and(
+        eq(bookingsTable.id, Number(id)),
+        eq(bookingsTable.userId, user.id),
+        eq(bookingsTable.status, "booked")
+      )
+    )
+    .returning({ id: bookingsTable.id });
+
+  if (cancelled.length === 0) {
+    return reply.code(404).send({
+      status: 404,
+      message: "Booking not found",
+    });
+  }
+
+  reply.send({
+    status: 200,
+    message: "Booking cancelled successfully",
   });
 };

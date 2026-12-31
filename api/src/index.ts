@@ -19,7 +19,7 @@ async function main() {
 
   await server.register(cors, {
     origin: ["http://localhost:5180", "http://192.168.18.9:5180"],
-    methods: ["GET", "POST", "DELETE", "PUT", "OPTIONS"],
+    methods: ["GET", "POST", "DELETE", "PUT", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
     exposedHeaders: ["set-cookie"],
@@ -54,7 +54,7 @@ async function main() {
 
   server.register(futsalRoutes, { prefix: "futsals" });
   server.register(timeSlotRoutes, { prefix: "futsals" });
-  server.register(bookingRoutes, { prefix: "futsals" });
+  server.register(bookingRoutes);
   server.register(userRoutes, { prefix: "users" });
 
   server.listen({ port: env.PORT }, (err, address) => {

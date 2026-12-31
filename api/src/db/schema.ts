@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   timestamp,
   integer,
@@ -6,7 +7,7 @@ import {
   varchar,
   time,
   date,
-  unique,
+  uniqueIndex,
   pgEnum,
 } from "drizzle-orm/pg-core";
 
@@ -25,33 +26,6 @@ export const timeSlotsTable = pgTable("time_slots", {
   endTime: time("end_time").notNull(),
 });
 
-// Bookings made by admin for customers
-export const bookingsTable = pgTable(
-  "bookings",
-  {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    futsalId: integer("futsal_id")
-      .notNull()
-      .references(() => futsalsTable.id, { onDelete: "cascade" }),
-    timeSlotId: integer("time_slot_id")
-      .notNull()
-      .references(() => timeSlotsTable.id),
-    bookingDate: date("booking_date").notNull(),
-    customerName: varchar("customer_name", { length: 255 }).notNull(),
-    phone: varchar("phone", { length: 50 }),
-    status: varchar("status", { length: 50 }).default("booked"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-  },
-  // A slot can only be booked once per futsal per day
-  (table) => [
-    unique("bookings_futsal_slot_date_unique").on(
-      table.futsalId,
-      table.timeSlotId,
-      table.bookingDate
-    ),
-  ]
-);
-
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 
 export const usersTable = pgTable("users", {
@@ -65,3 +39,32 @@ export const usersTable = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// Bookings made by signed-in users
+export const bookingsTable = pgTable(
+  "bookings",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    futsalId: integer("futsal_id")
+      .notNull()
+      .references(() => futsalsTable.id, { onDelete: "cascade" }),
+    timeSlotId: integer("time_slot_id")
+      .notNull()
+      .references(() => timeSlotsTable.id),
+    // Empty for bookings made before accounts were linked, or if the user is deleted
+    userId: integer("user_id").references(() => usersTable.id, {
+      onDelete: "set null",
+    }),
+    bookingDate: date("booking_date").notNull(),
+    customerName: varchar("customer_name", { length: 255 }).notNull(),
+    phone: varchar("phone", { length: 50 }),
+    status: varchar("status", { length: 50 }).default("booked"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  // Only one active booking per futsal, slot and day (cancelled ones are kept)
+  (table) => [
+    uniqueIndex("bookings_active_slot_unique")
+      .on(table.futsalId, table.timeSlotId, table.bookingDate)
+      .where(sql`${table.status} = 'booked'`),
+  ]
+);

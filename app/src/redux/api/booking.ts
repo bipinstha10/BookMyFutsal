@@ -1,4 +1,4 @@
-import type { BookingResponse, SlotListResponse } from "../../types";
+import type { BookingResponse, MessageResponse, MyBookingListResponse, SlotListResponse } from "../../types";
 import baseApi from "./base-api";
 
 
@@ -27,10 +27,35 @@ export const bookingApi = baseApi.injectEndpoints({
           body
         };
       },
+      extraOptions: { maxRetries: 0 },
+      invalidatesTags: ["bookings","slots"]
+    }),
+
+    getMyBookings: build.query<MyBookingListResponse, void>({
+      query: () => {
+        const url = "bookings/me";
+
+        return {
+          url,
+        };
+      },
+      providesTags: ["bookings"]
+    }),
+
+    cancelBooking: build.mutation<MessageResponse, number>({
+      query: (id) => {
+        const url = `bookings/${id}/cancel`;
+
+        return {
+          url,
+          method: "PATCH",
+        };
+      },
+      extraOptions: { maxRetries: 0 },
       invalidatesTags: ["bookings","slots"]
     })
 
   })
 });
 
-export const {useGetAvailableSlotsQuery, useCreateBookingMutation} = bookingApi;
+export const {useGetAvailableSlotsQuery, useCreateBookingMutation, useGetMyBookingsQuery, useCancelBookingMutation} = bookingApi;

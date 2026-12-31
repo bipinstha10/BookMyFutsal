@@ -41,6 +41,24 @@ export interface Booking {
   createdAt: string;
 }
 
+// A row on the "My Bookings" page, as returned by GET /bookings/me
+export interface MyBooking {
+  id: number;
+  bookingDate: string;
+  customerName: string;
+  status: string;
+  futsalName: string;
+  futsalLocation: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface MyBookingListResponse {
+  status: number;
+  message: string;
+  data: MyBooking[];
+}
+
 export interface BookingResponse {
   status: number;
   message: string;
@@ -104,6 +122,11 @@ export type UserInput = {
   email: string;
   password: string;
   confirmPassword: string;
+};
+
+export type MessageResponse = {
+  status?: number;
+  message: string;
 };
 
 export type UserLoginResponse = {
