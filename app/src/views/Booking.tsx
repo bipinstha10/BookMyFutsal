@@ -7,6 +7,14 @@ import { useGetAvailableSlotsQuery, useCreateBookingMutation } from "../redux/ap
 import { Calendar } from "primereact/calendar";
 import { useEffect, useState } from "react";
 
+// Format as YYYY-MM-DD in local time (toISOString would shift the day in timezones ahead of UTC)
+const formatLocalDate = (date: Date) => {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
 const Booking = () => {
   const [date, setDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -18,7 +26,7 @@ const Booking = () => {
   const futsal = futsalData?.data;
 
   // Fetch available slots
-  const formattedDate = date ? date.toISOString().split("T")[0] : "";
+  const formattedDate = date ? formatLocalDate(date) : "";
   const { data: slotsData, isFetching } = useGetAvailableSlotsQuery({ futsalId: id!, date: formattedDate }, { skip: !id || !formattedDate });
 
   const [createBooking, { isLoading: isBooking }] = useCreateBookingMutation();

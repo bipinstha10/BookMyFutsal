@@ -41,7 +41,16 @@ export const createBookingHandler = async (
   const booking = await db
     .insert(bookingsTable)
     .values({ futsalId, timeSlotId, bookingDate, customerName, phone })
+    .onConflictDoNothing()
     .returning();
+
+  // Another request booked the slot after the check above
+  if (booking.length === 0) {
+    return reply.code(409).send({
+      status: 409,
+      message: "This slot is already booked",
+    });
+  }
 
   reply.code(201).send({
     status: 201,

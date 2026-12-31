@@ -1,0 +1,1 @@
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_futsal_slot_date_unique" UNIQUE("futsal_id","time_slot_id","booking_date");
