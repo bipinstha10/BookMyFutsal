@@ -92,13 +92,27 @@ body {
   transition: all 0.2s ease;
 }
 
-.slot-btn:hover {
+.slot-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.slot-btn:not(:disabled):hover {
   background-color: #065f46;
   color: #bbf7d0;
 }
 
-.slot-btn.selected {
+.slot-btn.selected,
+.slot-btn.selected:not(:disabled):hover {
   background-color: #22c55e;
-  color: #ffffff;
-  border: 2px solid #22c55e;
+  color: #0c0c0c;
+  border-color: #22c55e;
+}
+
+/* Already booked */
+.slot-btn:disabled {
+  background-color: #262626;
+  color: #a3a3a3;
+  border-color: #404040;
+  text-decoration: line-through;
+  cursor: not-allowed;
 }
