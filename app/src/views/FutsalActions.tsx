@@ -17,8 +17,8 @@ const FutsalActions = () => {
   const [deleteFutsal] = useDeleteFutsalMutation();
   const futsals = data?.data;
 
-  const handleDelete = async (id: string) => {
-    const deletedFutsal = await deleteFutsal(Number(id));
+  const handleDelete = async (id: number) => {
+    const deletedFutsal = await deleteFutsal(id);
 
     const { data } = deletedFutsal;
 
@@ -27,8 +27,8 @@ const FutsalActions = () => {
     }
   };
 
-  const handleEdit = async (id: string) => {
-    await fetchFutsal(id);
+  const handleEdit = async (id: number) => {
+    await fetchFutsal(String(id));
     setOpen(true);
   };
 
