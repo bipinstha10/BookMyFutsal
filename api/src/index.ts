@@ -18,7 +18,7 @@ async function main() {
   const server = fastify();
 
   await server.register(cors, {
-    origin: ["http://localhost:5173", "http://192.168.18.9:5173"],
+    origin: ["http://localhost:5180", "http://192.168.18.9:5180"],
     methods: ["GET", "POST", "DELETE", "PUT", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -26,12 +26,12 @@ async function main() {
   });
 
   server.register(cookie, {
-    secret: "my-secret",
+    secret: env.COOKIE_SECRET,
     hook: "onRequest",
   });
 
   server.register(jwt, {
-    secret: "asjdlfjasldjflajsdlfjasldjflasdjf",
+    secret: env.ACCESS_TOKEN_SECRET,
     cookie: {
       cookieName: "accessToken",
       signed: false,
@@ -49,7 +49,7 @@ async function main() {
           message: "Unauthorized",
         });
       }
-    }
+    },
   );
 
   server.register(futsalRoutes, { prefix: "futsals" });

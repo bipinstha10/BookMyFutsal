@@ -12,6 +12,7 @@ export const env = createEnv({
     ACCESS_TOKEN_EXPIRY: z.custom<ms.StringValue>(),
     REFRESH_TOKEN_SECRET: z.string(),
     REFRESH_TOKEN_EXPIRY: z.custom<ms.StringValue>(),
+    COOKIE_SECRET: z.string().min(32),
   },
 
   // Required: tells it where to read env vars from
