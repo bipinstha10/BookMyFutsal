@@ -19,6 +19,7 @@ import SignIn from "./views/SignIn.tsx";
 import SignUp from "./views/SignUp.tsx";
 import AdminDashboard from "./views/AdminDashboard.tsx";
 import MyBookings from "./views/MyBookings.tsx";
+import AdminBookings from "./views/AdminBookings.tsx";
 import RequireAuth from "./components/RequireAuth.tsx";
 
 import { ApiProvider } from "@reduxjs/toolkit/query/react";
@@ -56,6 +57,14 @@ const router = createBrowserRouter(
         element={
           <RequireAuth adminOnly>
             <AdminDashboard />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="admin/bookings"
+        element={
+          <RequireAuth adminOnly>
+            <AdminBookings />
           </RequireAuth>
         }
       />

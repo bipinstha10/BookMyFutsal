@@ -60,6 +60,18 @@ export interface MyBookingListResponse {
   data: MyBooking[];
 }
 
+// A row on the admin bookings page, as returned by GET /bookings
+export interface AdminBooking extends MyBooking {
+  phone: string | null;
+  userEmail: string | null;
+}
+
+export interface AdminBookingListResponse {
+  status: number;
+  message: string;
+  data: AdminBooking[];
+}
+
 export interface BookingResponse {
   status: number;
   message: string;

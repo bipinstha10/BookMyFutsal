@@ -123,6 +123,37 @@ export const getMyBookingsHandler = async (
   });
 };
 
+export const getAllBookingsHandler = async (
+  _: FastifyRequest,
+  reply: FastifyReply
+) => {
+  const bookings = await db
+    .select({
+      id: bookingsTable.id,
+      bookingDate: bookingsTable.bookingDate,
+      customerName: bookingsTable.customerName,
+      phone: bookingsTable.phone,
+      status: bookingsTable.status,
+      futsalName: futsalsTable.name,
+      futsalLocation: futsalsTable.location,
+      startTime: timeSlotsTable.startTime,
+      endTime: timeSlotsTable.endTime,
+      userEmail: usersTable.email,
+    })
+    .from(bookingsTable)
+    .innerJoin(futsalsTable, eq(bookingsTable.futsalId, futsalsTable.id))
+    .innerJoin(timeSlotsTable, eq(bookingsTable.timeSlotId, timeSlotsTable.id))
+    // Left join keeps bookings that have no user
+    .leftJoin(usersTable, eq(bookingsTable.userId, usersTable.id))
+    .orderBy(desc(bookingsTable.bookingDate), asc(timeSlotsTable.startTime));
+
+  reply.send({
+    status: 200,
+    message: "Success",
+    data: bookings,
+  });
+};
+
 export const cancelBookingHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
@@ -130,14 +161,17 @@ export const cancelBookingHandler = async (
   const { id } = request.params as { id: string };
   const user = request.user as typeof usersTable.$inferSelect;
 
-  // Matching on userId means users can only cancel their own bookings
+  // Users can only cancel their own bookings, admins can cancel any
+  const isOwner =
+    user.role === "admin" ? undefined : eq(bookingsTable.userId, user.id);
+
   const cancelled = await db
     .update(bookingsTable)
     .set({ status: "cancelled" })
     .where(
       and(
         eq(bookingsTable.id, Number(id)),
-        eq(bookingsTable.userId, user.id),
+        isOwner,
         eq(bookingsTable.status, "booked")
       )
     )
